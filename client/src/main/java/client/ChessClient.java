@@ -43,11 +43,17 @@ public class ChessClient {
                 case "list" -> listGames();
                 case "join" -> join(params);
                 case "observe" -> observe(params);
+                case "clear" -> clear();
                 default -> help();
             };
         } catch (Exception ex) {
             return ex.getMessage();
         }
+    }
+
+    public String clear() throws Exception {
+        serverFacade.clear();
+        return "Clear was successful";
     }
 
     public String register(String... params) throws Exception {
@@ -176,6 +182,9 @@ public class ChessClient {
         }
         catch (NumberFormatException | IndexOutOfBoundsException e) {
             throw new Exception(SET_TEXT_COLOR_RED + params[0] + " is not a valid game id. Please enter a valid game id" + RESET_TEXT_COLOR);
+        }
+        catch (Exception e) {
+            throw new Exception(SET_TEXT_COLOR_RED + "Sorry, that color is already taken" + RESET_TEXT_COLOR);
         }
         return "Error";
     }
