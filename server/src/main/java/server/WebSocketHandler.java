@@ -112,9 +112,9 @@ public class WebSocketHandler {
             chessGame.makeMove(move);
             gameService.makeMove(id, chessGame);
 
-            NotificationMessage notif = new NotificationMessage(auth.username() + " resigned");
-            connectMan.broadcastAll(id, null, gson.toJson(notif));
-            gameService.resign(id, auth.username());
+            connectMan.broadcastAll(id, null, gson.toJson(new LoadGameMessage(chessGame)));
+            var notif = new NotificationMessage(auth.username() + " moved");
+            connectMan.broadcastAll(id, ctx.session, gson.toJson(notif));
 
         } catch (Exception e) {
             throw new RuntimeException(e);
