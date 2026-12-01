@@ -33,7 +33,7 @@ public class Server {
 
     DatabaseManager databaseManager;
 
-    WebSocketHandler wsHandler = new WebSocketHandler();
+    WebSocketHandler wsHandler = new WebSocketHandler(authService, gameService);
 
     public Server() {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
@@ -62,7 +62,7 @@ public class Server {
 
         this.databaseManager = new DatabaseManager();
 
-        this.wsHandler = new WebSocketHandler();
+        this.wsHandler = new WebSocketHandler(authService, gameService);
 
         // Register your endpoints and exception handlers here.
         javalin.exception(BadRequestException.class, (e, ctx) -> sendError(ctx, 400, e));
