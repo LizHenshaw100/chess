@@ -31,7 +31,7 @@ public class WebSocketHandler {
             case CONNECT   -> handleConnect(ctx, command);
             // case MAKE_MOVE -> handleMakeMove(ctx, message);
             case LEAVE     -> handleLeave(ctx, command);
-            // case RESIGN    -> handleResign(ctx, command);
+            case RESIGN    -> handleResign(ctx, command);
         }
     }
 
@@ -74,6 +74,10 @@ public class WebSocketHandler {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void handleResign(WsMessageContext ctx, UserGameCommand command) {
+
     }
 
     String describeRole(String username, GameData game) {

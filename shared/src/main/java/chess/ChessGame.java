@@ -14,11 +14,13 @@ import java.util.Objects;
 public class ChessGame {
     TeamColor turn;
     ChessBoard board;
+    Boolean gameOver;
 
     public ChessGame() {
         turn = TeamColor.WHITE;
         board = new ChessBoard();
         board.resetBoard();
+        gameOver = false;
     }
 
     public ChessGame(ChessGame oldGame) {
