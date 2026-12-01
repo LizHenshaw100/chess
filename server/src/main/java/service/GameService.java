@@ -70,7 +70,7 @@ public class GameService {
         return gameDAO.getGame(gameID);
     }
 
-    public removePlayer(int gameID, String username) {
+    public void removePlayer(int gameID, String username) throws DataAccessException{
         GameData game = gameDAO.getGame(gameID);
         if (game == null) {
             return;
@@ -83,6 +83,6 @@ public class GameService {
         else if (username.equals(black)){
             black = null;
         }
-        gameDAO.update(new GameData(gameID, white, black, game.gameName(), game.game());
+        gameDAO.update(new GameData(gameID, white, black, game.gameName(), game.game()));
     }
 }

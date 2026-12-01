@@ -69,15 +69,7 @@ public class WebSocketHandler {
             NotificationMessage notif = new NotificationMessage(auth.username() + " left the game");
             connectMan.broadcastAll(id, ctx.session, gson.toJson(notif));
 
-            GameData gameData = gameService.getGame(id);
-            GameData update;
-            if (auth.username()==gameData.blackUsername()) {
-                update = new GameData(gameData.gameID(), gameData.whiteUsername(), null, gameData.gameName(), gameData.game());
-            }
-            else if (auth.username()==gameData.whiteUsername()) {
-                update = new GameData(gameData.gameID(), null, gameData.blackUsername(), gameData.gameName(), gameData.game());
-            }
-            gameService.updateGame(id, update);
+            gameService.removePlayer(id, auth.username());
 
         } catch (Exception e) {
             throw new RuntimeException(e);
