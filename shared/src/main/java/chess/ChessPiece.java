@@ -22,24 +22,6 @@ public class ChessPiece {
     public ChessPiece(ChessGame.TeamColor pieceColor, ChessPiece.PieceType type) {
         this.pieceColor = pieceColor;
         this.type = type;
-        if (type == PieceType.BISHOP) {
-            this.moveCalc = new BishopMove();
-        }
-        else if (type == PieceType.ROOK) {
-            this.moveCalc = new RookMove();
-        }
-        else if (type == PieceType.QUEEN) {
-            this.moveCalc = new QueenMove();
-        }
-        else if (type == PieceType.KING) {
-            this.moveCalc = new KingMove();
-        }
-        else if (type == PieceType.KNIGHT) {
-            this.moveCalc = new KnightMove();
-        }
-        else {
-            this.moveCalc = new PawnMove();
-        }
 
         this.nameAbbreviations = new HashMap<>();
         nameAbbreviations.put(PieceType.KING, "K");
@@ -48,6 +30,17 @@ public class ChessPiece {
         nameAbbreviations.put(PieceType.KNIGHT, "k");
         nameAbbreviations.put(PieceType.ROOK, "R");
         nameAbbreviations.put(PieceType.PAWN, "p");
+    }
+
+    private MoveCalculatorInterface createCalculator(PieceType type) {
+        return switch (type) {
+            case BISHOP -> new BishopMove();
+            case ROOK -> new RookMove();
+            case QUEEN -> new QueenMove();
+            case KING -> new KingMove();
+            case KNIGHT -> new KnightMove();
+            case PAWN -> new PawnMove();
+        };
     }
 
     public ChessPiece(ChessPiece oldChessPiece) {
@@ -91,6 +84,9 @@ public class ChessPiece {
      * @return Collection of valid moves
      */
     public Collection<ChessMove> pieceMoves(ChessBoard board, ChessPosition myPosition) {
+        if (moveCalc==null) {
+            moveCalc = createCalculator(type);
+        }
         return moveCalc.getMoves(board, myPosition);
     }
 
