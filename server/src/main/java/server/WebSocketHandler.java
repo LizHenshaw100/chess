@@ -35,7 +35,7 @@ public class WebSocketHandler {
             case CONNECT   -> handleConnect(ctx, command);
             case MAKE_MOVE -> handleMakeMove(ctx, gson.fromJson(ctx.message(), MakeMoveCommand.class));
             case LEAVE     -> handleLeave(ctx, command);
-            case RESIGN    -> handleResign(command);
+            case RESIGN    -> handleResign(ctx, command);
         }
     }
 
@@ -166,14 +166,19 @@ public class WebSocketHandler {
         }
     }
 
-    public void handleResign(UserGameCommand command) {
+    public void handleResign(WsMessageContext ctx, UserGameCommand command) {
         try {
             AuthData auth = authService.getAuthData(command.getAuthToken());
+            if (auth==null) {
+                sendError(ctx, "Error: Unauthroized");
+                return;
+            }
             int id = command.getGameID();
+
+            gameService.resign(id, auth.username());
 
             NotificationMessage notif = new NotificationMessage(auth.username() + " resigned");
             connectMan.broadcastAll(id, null, gson.toJson(notif));
-            gameService.resign(id, auth.username());
 
         } catch (Exception e) {
             throw new RuntimeException(e);
