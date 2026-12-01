@@ -3,6 +3,7 @@ package server;
 import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import model.AuthData;
@@ -142,6 +143,8 @@ public class WebSocketHandler {
             if (status != null) {
                 connectMan.broadcastAll(id, null, gson.toJson(new NotificationMessage(status)));
             }
+        } catch (InvalidMoveException e) {
+            sendError(ctx, "Error: invalid move");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
