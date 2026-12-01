@@ -4,7 +4,6 @@ import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece;
 import com.google.gson.Gson;
-import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
@@ -35,7 +34,7 @@ public class WebSocketHandler {
             case CONNECT   -> handleConnect(ctx, command);
             case MAKE_MOVE -> handleMakeMove(ctx, gson.fromJson(ctx.message(), MakeMoveCommand.class));
             case LEAVE     -> handleLeave(ctx, command);
-            case RESIGN    -> handleResign(ctx, command);
+            case RESIGN    -> handleResign(command);
         }
     }
 
@@ -138,7 +137,7 @@ public class WebSocketHandler {
         }
     }
 
-    public void handleResign(WsMessageContext ctx, UserGameCommand command) {
+    public void handleResign(UserGameCommand command) {
         try {
             AuthData auth = authService.getAuthData(command.getAuthToken());
             int id = command.getGameID();
