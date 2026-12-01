@@ -1,5 +1,6 @@
 package server;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
@@ -29,7 +30,7 @@ public class WebSocketHandler {
 
         switch (command.getCommandType()) {
             case CONNECT   -> handleConnect(ctx, command);
-            // case MAKE_MOVE -> handleMakeMove(ctx, message);
+            case MAKE_MOVE -> handleMakeMove(ctx, command);
             case LEAVE     -> handleLeave(ctx, command);
             case RESIGN    -> handleResign(ctx, command);
         }
@@ -57,6 +58,52 @@ public class WebSocketHandler {
             ctx.send(gson.toJson(new LoadGameMessage(game.game())));
         } catch (Exception e) {
             sendError(ctx, "Error: " + e.getMessage());
+        }
+    }
+
+    public void handleMakeMove(WsMessageContext ctx, UserGameCommand command) {
+        try {
+            AuthData auth = authService.getAuthData(command.getAuthToken());
+            //check if authorized
+            if (auth==null) {
+                sendError(ctx, "Error: Unauthorized");
+                return;
+            }
+            int id = command.getGameID();
+            GameData game = gameService.getGame(id);
+            //check that game exists
+            if (game==null) {
+                sendError(ctx, "Error: Game does not exist");
+                return;
+            }
+            ChessGame.TeamColor team = null;
+            //check that is a player
+            if (auth.username()==game.whiteUsername()) {
+                team = ChessGame.TeamColor.WHITE;
+            }
+            else if (auth.username()==game.blackUsername()) {
+                team = ChessGame.TeamColor.BLACK;
+            }
+            else {
+                sendError(ctx, "Error: Observers cannot make moves");
+                return;
+            }
+            //check that game isn't over
+            if (game.game().isGameOver() || game.game().isInCheckmate(team) || game.game().isInCheckmate(team)) {
+                sendError(ctx, "Error: Game is over");
+                return;
+            }
+            //check that is player's turn
+            if (game.game().getTeamTurn()!=team) {
+                sendError(ctx, "Error: It is not your turn");
+                return;
+            }
+            NotificationMessage notif = new NotificationMessage(auth.username() + " resigned");
+            connectMan.broadcastAll(id, null, gson.toJson(notif));
+            gameService.resign(id, auth.username());
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
