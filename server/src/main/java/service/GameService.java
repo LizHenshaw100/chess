@@ -86,8 +86,17 @@ public class GameService {
         gameDAO.update(new GameData(gameID, white, black, game.gameName(), game.game()));
     }
 
-    public void resign(int gameID) throws DataAccessException {
+    public void resign(int gameID, String username) throws Exception {
         GameData game = gameDAO.getGame(gameID);
+        if (game == null) {
+            throw new BadRequestException("Error: game does not exist");
+        }
+        if (!(username.equals(game.whiteUsername())) || !username.equals(game.blackUsername())) {
+            throw new UnauthorizedException("Error: observers cannot resign");
+        }
+        if (game.game().isGameOver()) {
+            throw new BadRequestException("Error: game is already over");
+        }
         ChessGame chessGame = game.game();
         chessGame.resign();
         gameDAO.update(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame));

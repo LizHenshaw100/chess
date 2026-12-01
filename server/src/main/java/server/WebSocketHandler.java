@@ -83,7 +83,7 @@ public class WebSocketHandler {
 
             NotificationMessage notif = new NotificationMessage(auth.username() + " resigned");
             connectMan.broadcastAll(id, null, gson.toJson(notif));
-            gameService.resign(id);
+            gameService.resign(id, auth.username());
 
         } catch (Exception e) {
             throw new RuntimeException(e);

@@ -53,6 +53,10 @@ public class ChessGame {
         turn = team;
     }
 
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
     /**
      * Enum identifying the 2 possible teams in a chess game
      */
