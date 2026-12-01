@@ -1,6 +1,7 @@
 package server;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import chess.ChessPiece;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
@@ -9,6 +10,7 @@ import model.AuthData;
 import model.GameData;
 import service.AuthService;
 import service.GameService;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
@@ -31,7 +33,7 @@ public class WebSocketHandler {
 
         switch (command.getCommandType()) {
             case CONNECT   -> handleConnect(ctx, command);
-            case MAKE_MOVE -> handleMakeMove(ctx, MakeMoveCommand);
+            case MAKE_MOVE -> handleMakeMove(ctx, gson.fromJson(ctx.message(), MakeMoveCommand.class));
             case LEAVE     -> handleLeave(ctx, command);
             case RESIGN    -> handleResign(ctx, command);
         }
