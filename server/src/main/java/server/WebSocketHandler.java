@@ -110,12 +110,38 @@ public class WebSocketHandler {
                 return;
             }
             chessGame.makeMove(move);
+
+            ChessGame.TeamColor opponent = chessGame.getTeamTurn();
+            String opponentName;
+            if (opponent == ChessGame.TeamColor.WHITE) {
+                opponentName = game.whiteUsername();
+            }
+            else {
+                opponentName = game.blackUsername();
+            }
+
+            String status = null;
+            if (chessGame.isInCheckmate(opponent)) {
+                status = opponentName + " is in checkmate";
+                chessGame.setGameOver();
+            }
+            else if (chessGame.isInStalemate(opponent)) {
+                status = opponentName + " is in stalemate";
+                chessGame.setGameOver();
+            }
+            else if (chessGame.isInCheck(opponent)) {
+                status = opponentName + " is in check";
+            }
+
             gameService.makeMove(id, chessGame);
 
             connectMan.broadcastAll(id, null, gson.toJson(new LoadGameMessage(chessGame)));
             var notif = new NotificationMessage(auth.username() + " moved");
             connectMan.broadcastAll(id, ctx.session, gson.toJson(notif));
 
+            if (status != null) {
+                connectMan.broadcastAll(id, null, gson.toJson(new NotificationMessage(status)));
+            }
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

@@ -57,6 +57,10 @@ public class ChessGame {
         return gameOver;
     }
 
+    public void setGameOver() {
+        gameOver = true;
+    }
+
     /**
      * Enum identifying the 2 possible teams in a chess game
      */
