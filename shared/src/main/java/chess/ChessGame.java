@@ -124,6 +124,10 @@ public class ChessGame {
         board.addPiece(end, piece);
     }
 
+    public void resign() {
+        gameOver = true;
+    }
+
     public boolean testMove(ChessMove move, TeamColor color) {
         ChessGame testGame = new ChessGame(this);
         testGame.makeTestMove(move);

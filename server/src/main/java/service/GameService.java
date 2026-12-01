@@ -85,4 +85,11 @@ public class GameService {
         }
         gameDAO.update(new GameData(gameID, white, black, game.gameName(), game.game()));
     }
+
+    public void resign(int gameID) throws DataAccessException {
+        GameData game = gameDAO.getGame(gameID);
+        ChessGame chessGame = game.game();
+        chessGame.resign();
+        gameDAO.update(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame));
+    }
 }

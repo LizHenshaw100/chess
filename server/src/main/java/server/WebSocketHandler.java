@@ -81,10 +81,9 @@ public class WebSocketHandler {
             AuthData auth = authService.getAuthData(command.getAuthToken());
             int id = command.getGameID();
 
-            connectMan.resign(id, ctx.session);
             NotificationMessage notif = new NotificationMessage(auth.username() + " resigned");
             connectMan.broadcastAll(id, null, gson.toJson(notif));
-            gameService.resign();
+            gameService.resign(id);
 
         } catch (Exception e) {
             throw new RuntimeException(e);
