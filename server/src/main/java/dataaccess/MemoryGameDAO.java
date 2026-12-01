@@ -42,4 +42,10 @@ public class MemoryGameDAO implements GameDAO{
             gameDataHashMap.put(gameID, new GameData(gameID, old.whiteUsername(), username, old.gameName(), old.game()));
         }
     }
+
+    @Override
+    public void update(GameData game) {
+        int id = game.gameID();
+        gameDataHashMap.put(id, game);
+    }
 }

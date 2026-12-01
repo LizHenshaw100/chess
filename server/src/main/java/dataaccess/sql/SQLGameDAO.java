@@ -117,4 +117,18 @@ public class SQLGameDAO implements GameDAO {
             throw new DataAccessException("SQL Exception", e);
         }
     }
+    @Override
+    public void update(GameData gameData) throws DataAccessException {
+        String sql = "UPDATE game SET whiteUsername = ?, blackUsername = ?, game = ? WHERE gameID = ?";
+        try (var conn = DatabaseManager.getConnection();
+             var preparedStatement = conn.prepareStatement(sql)) {
+            preparedStatement.setString(1, gameData.whiteUsername());
+            preparedStatement.setString(2, gameData.blackUsername());
+            preparedStatement.setString(3, gson.toJson(gameData.game()));
+            preparedStatement.setInt(4, gameData.gameID());
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataAccessException("SQL Exception", e);
+        }
+    }
 }

@@ -7,6 +7,7 @@ import exception.AlreadyTakenException;
 import exception.BadRequestException;
 import exception.UnauthorizedException;
 import model.GameData;
+import org.junit.jupiter.params.ParameterizedTest;
 import requestresultclasses.*;
 
 import java.util.ArrayList;
@@ -67,5 +68,21 @@ public class GameService {
 
     public GameData getGame(int gameID) throws DataAccessException {
         return gameDAO.getGame(gameID);
+    }
+
+    public removePlayer(int gameID, String username) {
+        GameData game = gameDAO.getGame(gameID);
+        if (game == null) {
+            return;
+        }
+        String white = game.whiteUsername();
+        String black = game.blackUsername();
+        if (username.equals(white)){
+            white = null;
+        }
+        else if (username.equals(black)){
+            black = null;
+        }
+        gameDAO.update(new GameData(gameID, white, black, game.gameName(), game.game());
     }
 }
