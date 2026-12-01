@@ -8,6 +8,7 @@ import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
+import org.junit.jupiter.params.ParameterizedTest;
 import service.AuthService;
 import service.GameService;
 import websocket.commands.MakeMoveCommand;
@@ -169,11 +170,28 @@ public class WebSocketHandler {
     public void handleResign(WsMessageContext ctx, UserGameCommand command) {
         try {
             AuthData auth = authService.getAuthData(command.getAuthToken());
+            // check auth
             if (auth==null) {
-                sendError(ctx, "Error: Unauthroized");
+                sendError(ctx, "Error: Unauthorized");
                 return;
             }
             int id = command.getGameID();
+            // check game
+            GameData game = gameService.getGame(id);
+            if (game==null) {
+                sendError(ctx, "Error: Game not found");
+                return;
+            }
+            // check is player
+            if (!auth.username().equals(game.whiteUsername())&&!auth.username().equals(game.blackUsername())) {
+                sendError(ctx, "Error: Must be a player to make a move");
+                return;
+            }
+            //check game is not over
+            if (game.game().isGameOver()) {
+                sendError(ctx, "Error: Game is already over");
+                return;
+            }
 
             gameService.resign(id, auth.username());
 
