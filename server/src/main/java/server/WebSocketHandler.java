@@ -3,6 +3,7 @@ package server;
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import model.AuthData;
+import model.GameData;
 import service.AuthService;
 import service.GameService;
 import websocket.commands.UserGameCommand;
@@ -35,9 +36,18 @@ public class WebSocketHandler {
             AuthData auth = authService.getAuthData(command.getAuthToken());
             if (auth==null) {
                 sendError(ctx, "Error: unauthorized");
+                return;
             }
+
+            GameData game = gameService.getGame(command.getGameID());
+            if (game == null) {
+                sendError(ctx, "Error: game does not exist");
+                return;
+            }
+
+            ctx.send(gson.toJson(new LoadGameMessage(game.game())));
         } catch (Exception e) {
-            sendError(ctx, "Error: "  +e.getMessage());
+            sendError(ctx, "Error: " + e.getMessage());
         }
     }
 
