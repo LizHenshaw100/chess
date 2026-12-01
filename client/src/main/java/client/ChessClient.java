@@ -18,8 +18,8 @@ public class ChessClient {
     private ChessBoardString board;
     private final String serverUrl;
     private State state = State.SIGNEDOUT;
-    private Repl repl;
-    private ArrayList<GameSummary> gameList;
+    private final Repl repl;
+    private final ArrayList<GameSummary> gameList;
 
     public ChessClient(String serverUrl, Repl repl) throws Exception {
         serverFacade = new ServerFacade(serverUrl);
@@ -179,6 +179,7 @@ public class ChessClient {
             if (params[1].equals("BLACK")) {
                 return board.getBoard("BLACK");
             }
+            state = State.INGAME;
         }
         catch (NumberFormatException | IndexOutOfBoundsException e) {
             throw new Exception(SET_TEXT_COLOR_RED + params[0] + " is not a valid game id. Please enter a valid game id" + RESET_TEXT_COLOR);
