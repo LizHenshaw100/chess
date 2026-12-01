@@ -91,7 +91,7 @@ public class GameService {
         if (game == null) {
             throw new BadRequestException("Error: game does not exist");
         }
-        if (!(username.equals(game.whiteUsername())) || !username.equals(game.blackUsername())) {
+        if (!(username.equals(game.whiteUsername())) && !username.equals(game.blackUsername())) {
             throw new UnauthorizedException("Error: observers cannot resign");
         }
         if (game.game().isGameOver()) {
