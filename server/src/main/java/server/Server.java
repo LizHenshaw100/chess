@@ -34,7 +34,6 @@ public class Server {
     DatabaseManager databaseManager;
 
     WebSocketHandler wsHandler;
-    ConnectionManager connectMan;
 
     public Server() {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
@@ -63,7 +62,6 @@ public class Server {
 
         this.databaseManager = new DatabaseManager();
 
-        this.connectMan = new ConnectionManager();
         this.wsHandler = new WebSocketHandler(authService, gameService);
 
         // Register your endpoints and exception handlers here.

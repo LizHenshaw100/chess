@@ -9,15 +9,18 @@ import service.GameService;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 
 public class WebSocketHandler {
     private final Gson gson = new Gson();
     AuthService authService;
     GameService gameService;
+    ConnectionManager connectMan;
 
     public WebSocketHandler(AuthService authService, GameService gameService) {
         this.authService = authService;
         this.gameService = gameService;
+        this.connectMan = new ConnectionManager();
     }
 
     public void onMessage(WsMessageContext ctx) {
@@ -45,10 +48,26 @@ public class WebSocketHandler {
                 return;
             }
 
+            connectMan.add(command.getGameID(), ctx.session);
+            String role = describeRole(auth.username(), game);
+            var notification = new NotificationMessage(auth.username() + " joined as" + role);
+            connectMan.broadcastAll(command.getGameID(), ctx.session, gson.toJson(notification));
+
             ctx.send(gson.toJson(new LoadGameMessage(game.game())));
         } catch (Exception e) {
             sendError(ctx, "Error: " + e.getMessage());
         }
+    }
+
+    String describeRole(String username, GameData game) {
+        if (username.equals(game.whiteUsername())) {
+            return "as white";
+        }
+        if (username.equals(game.blackUsername())) {
+            return "as black";
+        }
+        return "as an observer";
+
     }
 
     public void sendError(WsMessageContext ctx, String error) {
