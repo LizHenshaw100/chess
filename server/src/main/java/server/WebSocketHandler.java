@@ -111,7 +111,7 @@ public class WebSocketHandler {
                 return;
             }
             chessGame.makeMove(move);
-            gameService.makeMove(chessGame);
+            gameService.makeMove(id, chessGame);
 
             NotificationMessage notif = new NotificationMessage(auth.username() + " resigned");
             connectMan.broadcastAll(id, null, gson.toJson(notif));

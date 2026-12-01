@@ -101,4 +101,12 @@ public class GameService {
         chessGame.resign();
         gameDAO.update(new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame));
     }
+
+    public void makeMove(int id, ChessGame chessGame) throws DataAccessException {
+        GameData game = gameDAO.getGame(id);
+        if (game == null) {
+            return;
+        }
+        gameDAO.update(new GameData(id, game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame));
+    }
 }
