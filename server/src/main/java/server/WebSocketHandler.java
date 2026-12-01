@@ -1,6 +1,7 @@
 package server;
 
 import com.google.gson.Gson;
+import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
@@ -29,7 +30,7 @@ public class WebSocketHandler {
         switch (command.getCommandType()) {
             case CONNECT   -> handleConnect(ctx, command);
             // case MAKE_MOVE -> handleMakeMove(ctx, message);
-            // case LEAVE     -> handleLeave(ctx, command);
+            case LEAVE     -> handleLeave(ctx, command);
             // case RESIGN    -> handleResign(ctx, command);
         }
     }
@@ -56,6 +57,20 @@ public class WebSocketHandler {
             ctx.send(gson.toJson(new LoadGameMessage(game.game())));
         } catch (Exception e) {
             sendError(ctx, "Error: " + e.getMessage());
+        }
+    }
+
+    public void handleLeave(WsMessageContext ctx, UserGameCommand command) {
+        try {
+            AuthData auth = authService.getAuthData(command.getAuthToken());
+            int id = command.getGameID();
+
+            connectMan.remove(id, ctx.session);
+            NotificationMessage notif = new NotificationMessage(auth.username() + " left the game");
+            connectMan.broadcastAll(id, ctx.session, gson.toJson(notif));
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
