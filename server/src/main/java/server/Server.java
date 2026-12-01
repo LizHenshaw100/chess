@@ -80,6 +80,7 @@ public class Server {
         javalin.post("/game", gameHandler::createGame);
         javalin.get("/game", gameHandler::listGames);
         javalin.put("/game", gameHandler::joinGame);
+        javalin.ws("/ws", ws -> ws.onMessage(wsHandler::onMessage));
     }
 
     public int run(int desiredPort) {
