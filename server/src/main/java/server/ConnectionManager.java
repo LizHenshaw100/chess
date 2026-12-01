@@ -14,6 +14,13 @@ public class ConnectionManager {
         games.computeIfAbsent(gameID, id -> new HashSet<>()).add(session);
     }
 
+    public void remove(int gameID, Session session) {
+        Set<Session> sessions = games.get(gameID);
+        if (sessions != null) {
+            sessions.remove(session);
+        }
+    }
+
     public void broadcastAll(int gameID, Session exclude, String json) throws Exception {
         for (Session s : games.getOrDefault(gameID, Set.of())) {
             if (!s.equals(exclude)) {
