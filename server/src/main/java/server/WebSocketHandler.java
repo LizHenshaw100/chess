@@ -77,7 +77,18 @@ public class WebSocketHandler {
     }
 
     public void handleResign(WsMessageContext ctx, UserGameCommand command) {
+        try {
+            AuthData auth = authService.getAuthData(command.getAuthToken());
+            int id = command.getGameID();
 
+            connectMan.resign(id, ctx.session);
+            NotificationMessage notif = new NotificationMessage(auth.username() + " resigned");
+            connectMan.broadcastAll(id, null, gson.toJson(notif));
+            gameService.resign();
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     String describeRole(String username, GameData game) {
