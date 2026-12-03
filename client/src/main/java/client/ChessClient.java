@@ -57,11 +57,26 @@ public class ChessClient {
                 case "observe" -> observe(params);
                 case "clear" -> clear();
                 case "redraw" -> redraw();
+                case "leave" -> leave();
                 default -> help();
             };
         } catch (Exception ex) {
             return ex.getMessage();
         }
+    }
+
+    public String leave() throws Exception {
+        if (state != State.INGAME) {
+            throw new Exception(SET_TEXT_COLOR_RED + "You have to be in a game to leave" + RESET_TEXT_COLOR);
+        }
+        wsCom.leave(auth, currentGameID);
+
+        currentGame = null;
+        currentGameID = 0;
+        color = null;
+        wsCom = null;
+
+        return "Leaving game...";
     }
 
     public String redraw() throws Exception {

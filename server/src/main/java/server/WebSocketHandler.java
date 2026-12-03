@@ -177,13 +177,25 @@ public class WebSocketHandler {
     public void handleLeave(WsMessageContext ctx, UserGameCommand command) {
         try {
             AuthData auth = authService.getAuthData(command.getAuthToken());
+            if (auth==null) {
+                sendError(ctx, "Error: Unauthorized");
+                return;
+            }
             int id = command.getGameID();
+
+            GameData game = gameService.getGame(id);
+            if (game == null) {
+                sendError(ctx, "Error: Game does not exist");
+                return;
+            }
+
+            gameService.removePlayer(id, auth.username());
 
             connectMan.remove(id, ctx.session);
             NotificationMessage notif = new NotificationMessage(auth.username() + " left the game");
             connectMan.broadcastAll(id, ctx.session, gson.toJson(notif));
 
-            gameService.removePlayer(id, auth.username());
+            ctx.session.close();
 
         } catch (Exception e) {
             throw new RuntimeException(e);
