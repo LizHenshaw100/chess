@@ -72,7 +72,8 @@ public class ChessClient {
             throw new Exception(SET_TEXT_COLOR_RED + "You have to be in game to cheat" + RESET_TEXT_COLOR);
         }
         if (params.length < 2 || params.length > 3) {
-            throw new Exception(SET_TEXT_COLOR_RED + "Just type the start coordinate, the end coordinate, and the promo piece if applicable" + RESET_TEXT_COLOR);
+            throw new Exception(SET_TEXT_COLOR_RED + "Just type the start coordinate, the end coordinate, " +
+                    "and the promo piece if applicable" + RESET_TEXT_COLOR);
         }
         String start = params[0].toLowerCase();
         String end = params[0].toLowerCase();

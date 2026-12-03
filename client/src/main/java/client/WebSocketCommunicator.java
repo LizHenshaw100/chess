@@ -28,23 +28,30 @@ public class WebSocketCommunicator extends Endpoint {
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
             this.session = container.connectToServer(this, socketURI);
 
-            this.session.addMessageHandler(String.class, message -> {
-                try {
-                    Gson gson = new GsonBuilder().enableComplexMapKeySerialization().create();
-                    ServerMessage base = gson.fromJson(message, ServerMessage.class);
-                    ServerMessage parsed = switch (base.getServerMessageType()) {
-                        case LOAD_GAME -> gson.fromJson(message, LoadGameMessage.class);
-                        case NOTIFICATION -> gson.fromJson(message, NotificationMessage.class);
-                        case ERROR -> gson.fromJson(message, ErrorMessage.class);
-                    };
-                    onMessage.accept(parsed);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            });
-        }
-        catch(DeploymentException | IOException | URISyntaxException ex) {
+            this.session.addMessageHandler(String.class, message -> handleMessage(message, onMessage));
+        } catch(DeploymentException | IOException | URISyntaxException ex) {
             throw new RuntimeException("Could not connect to server: " + ex.getMessage());
+        }
+    }
+
+    private void handleMessage(String message, Consumer<ServerMessage> onMessage) {
+        try {
+            Gson gson = new GsonBuilder()
+                    .enableComplexMapKeySerialization()
+                    .create();
+
+            ServerMessage base = gson.fromJson(message, ServerMessage.class);
+
+            ServerMessage parsed = switch (base.getServerMessageType()) {
+                case LOAD_GAME -> gson.fromJson(message, LoadGameMessage.class);
+                case NOTIFICATION -> gson.fromJson(message, NotificationMessage.class);
+                case ERROR -> gson.fromJson(message, ErrorMessage.class);
+            };
+
+            onMessage.accept(parsed);
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
