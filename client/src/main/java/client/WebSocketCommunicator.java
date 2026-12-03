@@ -10,6 +10,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.function.Consumer;
 
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.commands.UserGameCommand.CommandType;
 import websocket.messages.ErrorMessage;
@@ -57,6 +58,10 @@ public class WebSocketCommunicator extends Endpoint {
 
     public void leave(String authToken, int gameID) {
         send(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
+    }
+
+    public void makeMove(String auth, int gameID, ChessMove move) {
+        send(new MakeMoveCommand(auth, gameID, move));
     }
 
     private void send(UserGameCommand command) {

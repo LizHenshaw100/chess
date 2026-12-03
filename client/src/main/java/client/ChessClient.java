@@ -59,11 +59,46 @@ public class ChessClient {
                 case "redraw" -> redraw();
                 case "leave" -> leave();
                 case "cheat" -> cheat(params);
+                case "move" -> makeMove(params);
                 default -> help();
             };
         } catch (Exception ex) {
             return ex.getMessage();
         }
+    }
+
+    public String makeMove(String... params) throws Exception {
+        if (state!=State.INGAME) {
+            throw new Exception(SET_TEXT_COLOR_RED + "You have to be in game to cheat" + RESET_TEXT_COLOR);
+        }
+        if (params.length < 2 || params.length > 3) {
+            throw new Exception(SET_TEXT_COLOR_RED + "Just type the start coordinate, the end coordinate, and the promo piece if applicable" + RESET_TEXT_COLOR);
+        }
+        String start = params[0].toLowerCase();
+        String end = params[0].toLowerCase();
+        if (start.length()!=2 || end.length()!=2) {
+            throw new Exception(SET_TEXT_COLOR_RED + "Just add the coordinate you want the moves for (a1, e6, h8)" + RESET_TEXT_COLOR);
+        }
+        if (!start.matches("[a-h][1-8]") || !end.matches("[a-h][1-8]")) {
+            throw new Exception(SET_TEXT_COLOR_RED + "Just add the coordinate you want the moves for (a1, e6, h8)" + RESET_TEXT_COLOR);
+        }
+        int sCol = start.charAt(0) - 'a' + 1;
+        int sRow = Character.getNumericValue(start.charAt(1));
+        ChessPosition startPosition = new ChessPosition(sRow, sCol);
+
+        int eCol = end.charAt(0) - 'a' + 1;
+        int eRow = Character.getNumericValue(end.charAt(1));
+        ChessPosition endPosition = new ChessPosition(eRow, eCol);
+
+        ChessMove move = new ChessMove(startPosition, endPosition, null);
+
+        try {
+            wsCom.makeMove(auth, currentGameID, move);
+        }
+        catch (Exception e) {
+            throw new Exception(SET_TEXT_COLOR_RED + "Not a valid move" + RESET_TEXT_COLOR);
+        }
+        return "Submitting move...";
     }
 
     public String cheat(String... params) throws Exception {
