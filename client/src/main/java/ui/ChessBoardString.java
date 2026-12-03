@@ -94,7 +94,7 @@ public class ChessBoardString {
             }
             s = s + SET_BG_COLOR_MAGENTA + " " + row + " ";
 
-            for (int j=8; j<8; j++) {
+            for (int j=0; j<8; j++) {
                 int col;
                 if (isWhite) {
                     col = 1+j;
