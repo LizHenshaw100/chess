@@ -4,9 +4,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 
+import chess.ChessGame;
 import requestresultclasses.*;
 import ui.ChessBoardString;
 import ui.EscapeSequences.*;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
+import websocket.messages.ServerMessage;
 
 import static ui.EscapeSequences.RESET_TEXT_COLOR;
 import static ui.EscapeSequences.SET_TEXT_COLOR_RED;
@@ -14,6 +19,8 @@ import static ui.EscapeSequences.SET_TEXT_COLOR_RED;
 public class ChessClient {
     private String visitorName = null;
     private String auth = null;
+    private ChessGame currentGame;
+    private ChessGame.TeamColor color;
     private final ServerFacade serverFacade;
     private ChessBoardString board;
     private final String serverUrl;
@@ -178,8 +185,7 @@ public class ChessClient {
             JoinGameRequest request = new JoinGameRequest(auth, params[1], realGameID);
             serverFacade.joinGame(request, auth);
             state = State.INGAME;
-            wsCom = new WebSocketCommunicator(serverUrl);
-            wsCom.connect(auth, gameID);
+            wsCom = new WebSocketCommunicator(serverUrl, this::handleMessage);
             wsCom.connect(auth, realGameID);
             String update = visitorName + " has joined as ";
             if (params[1].equals("WHITE")) {
@@ -236,5 +242,16 @@ public class ChessClient {
                 - quit - playing chess
                 - help - with possible commands
                 """;
+    }
+
+    public void handleMessage(ServerMessage message) {
+        switch (message.getServerMessageType()) {
+            case LOAD_GAME -> {
+                currentGame = ((LoadGameMessage) message).getGame();
+                System.out.println("\n" + board.chessBoard(currentGame, color));
+            }
+            case NOTIFICATION -> System.out.println("\n" + ((NotificationMessage) message).getMessage());
+            case ERROR -> System.out.println("\n" + ((ErrorMessage) message).getError());
+        }
     }
 }

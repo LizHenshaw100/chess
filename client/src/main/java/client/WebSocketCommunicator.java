@@ -7,19 +7,35 @@ import jakarta.websocket.*;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.function.Consumer;
+
 import websocket.commands.UserGameCommand;
 import websocket.commands.UserGameCommand.CommandType;
-
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
+import websocket.messages.ServerMessage;
 
 
 public class WebSocketCommunicator extends Endpoint {
     Session session;
 
-    public WebSocketCommunicator(String wsUrl) {
+    public WebSocketCommunicator(String wsUrl, Consumer<ServerMessage> onMessage) {
         try {
             URI socketURI = new URI(wsUrl.replace("http", "ws") + "/ws");
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
             this.session = container.connectToServer(this, socketURI);
+
+            this.session.addMessageHandler(String.class, message -> {
+                Gson gson = new Gson();
+                ServerMessage base = gson.fromJson(message, ServerMessage.class);
+                ServerMessage parsed = switch (base.getServerMessageType()) {
+                    case LOAD_GAME -> gson.fromJson(message, LoadGameMessage.class);
+                    case NOTIFICATION -> gson.fromJson(message, NotificationMessage.class);
+                    case ERROR -> gson.fromJson(message, ErrorMessage.class);
+                };
+                onMessage.accept(parsed);
+            });
         }
         catch(DeploymentException | IOException | URISyntaxException ex) {
             throw new RuntimeException("Could not connect to server: " + ex.getMessage());
