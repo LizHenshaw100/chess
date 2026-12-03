@@ -1,10 +1,10 @@
 package client;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
+import java.util.*;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import requestresultclasses.*;
 import ui.ChessBoardString;
 import ui.EscapeSequences.*;
@@ -58,11 +58,41 @@ public class ChessClient {
                 case "clear" -> clear();
                 case "redraw" -> redraw();
                 case "leave" -> leave();
+                case "cheat" -> cheat(params);
                 default -> help();
             };
         } catch (Exception ex) {
             return ex.getMessage();
         }
+    }
+
+    public String cheat(String... params) throws Exception {
+        if (state!=State.INGAME) {
+            throw new Exception(SET_TEXT_COLOR_RED + "You have to be in game to cheat" + RESET_TEXT_COLOR);
+        }
+        if (params.length != 1) {
+            throw new Exception(SET_TEXT_COLOR_RED + "Just add the coordinate you want the moves for (a1, e6, h8)" + RESET_TEXT_COLOR);
+        }
+        String coord = params[0].toLowerCase();
+        if (coord.length()>2) {
+            throw new Exception(SET_TEXT_COLOR_RED + "Just add the coordinate you want the moves for (a1, e6, h8)" + RESET_TEXT_COLOR);
+        }
+        if (!coord.matches("[a-h][1-8]")) {
+            throw new Exception(SET_TEXT_COLOR_RED + "Just add the coordinate you want the moves for (a1, e6, h8)" + RESET_TEXT_COLOR);
+        }
+        int col = coord.charAt(0) - 'a' + 1;
+        int row = Character.getNumericValue(coord.charAt(1));
+
+        ChessPosition position = new ChessPosition(row, col);
+        Collection<ChessMove> moves = currentGame.validMoves(position);
+
+        Set<ChessPosition> highlightedSquares = new HashSet<>();
+
+        for (ChessMove move : moves) {
+            highlightedSquares.add(move.getEndPosition());
+        }
+
+        return board.chessBoard(currentGame, color, highlightedSquares);
     }
 
     public String leave() throws Exception {
@@ -75,6 +105,8 @@ public class ChessClient {
         currentGameID = 0;
         color = null;
         wsCom = null;
+
+        state = State.SIGNEDIN;
 
         return "Leaving game...";
     }
@@ -286,7 +318,7 @@ public class ChessClient {
         switch (message.getServerMessageType()) {
             case LOAD_GAME -> {
                 currentGame = ((LoadGameMessage) message).getGame();
-                System.out.println("\n" + board.chessBoard(currentGame, color));
+                System.out.println("\n" + board.chessBoard(currentGame, color, null));
             }
             case NOTIFICATION -> System.out.println("\n" + ((NotificationMessage) message).getMessage());
             case ERROR -> System.out.println("\n" + ((ErrorMessage) message).getError());

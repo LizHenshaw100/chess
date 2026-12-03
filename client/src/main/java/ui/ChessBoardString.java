@@ -5,6 +5,8 @@ import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
 
+import java.util.Set;
+
 import static chess.ChessGame.TeamColor.WHITE;
 import static ui.EscapeSequences.*;
 
@@ -68,7 +70,11 @@ public class ChessBoardString {
         return board;
     }
 
-    public String chessBoard(ChessGame game, ChessGame.TeamColor team) {
+    public String chessBoard(ChessGame game, ChessGame.TeamColor team, Set<ChessPosition> highlightedSquares) {
+        if (highlightedSquares == null) {
+            highlightedSquares = Set.of();
+        }
+
         ChessBoard board = game.getBoard();
         boolean isWhite;
         String header;
@@ -104,7 +110,13 @@ public class ChessBoardString {
                 }
 
                 boolean isLight = (row + col) % 2 == 1;
-                s = s + (isLight ? SET_BG_COLOR_WHITE : SET_BG_COLOR_BLACK);
+
+                if (highlightedSquares.contains(new ChessPosition(row, col))) {
+                    s += SET_BG_COLOR_GREEN;
+                }
+                else {
+                    s = s + (isLight ? SET_BG_COLOR_WHITE : SET_BG_COLOR_BLACK);
+                }
 
                 ChessPiece piece = board.getPiece(new ChessPosition(row, col));
                 s = s + pieceString(piece);
