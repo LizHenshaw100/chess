@@ -1,7 +1,6 @@
 package websocket.commands;
 
 import chess.ChessMove;
-import websocket.messages.ServerMessage;
 
 public class MakeMoveCommand extends UserGameCommand {
     private final ChessMove move;

@@ -17,9 +17,11 @@ public class ChessClient {
     private final ServerFacade serverFacade;
     private ChessBoardString board;
     private final String serverUrl;
+    private final String wsUrl;
     private State state = State.SIGNEDOUT;
     private final Repl repl;
     private final ArrayList<GameSummary> gameList;
+    private WebSocketCommunicator wsCom;
 
     public ChessClient(String serverUrl, Repl repl) throws Exception {
         serverFacade = new ServerFacade(serverUrl);
@@ -27,6 +29,9 @@ public class ChessClient {
         gameList = new ArrayList<>();
         this.serverUrl = serverUrl;
         this.repl = repl;
+        wsUrl = serverUrl.replace("http://", "ws://")
+                .replace("https://", "wss://") + "/ws";
+        wsCom = new WebSocketCommunicator(wsUrl);
     }
 
     public String eval(String input) {
@@ -173,13 +178,16 @@ public class ChessClient {
             int realGameID = gameList.get(gameID).gameID();
             JoinGameRequest request = new JoinGameRequest(auth, params[1], realGameID);
             serverFacade.joinGame(request, auth);
-            if (params[1].equals("WHITE")) {
-                return board.getBoard("WHITE");
-            }
-            if (params[1].equals("BLACK")) {
-                return board.getBoard("BLACK");
-            }
             state = State.INGAME;
+            wsCom.connect(auth, realGameID);
+            String update = visitorName + " has joined as ";
+            if (params[1].equals("WHITE")) {
+                update += "White";
+            }
+            else {
+                update += "Black";
+            }
+            return update;
         }
         catch (NumberFormatException | IndexOutOfBoundsException e) {
             throw new Exception(SET_TEXT_COLOR_RED + params[0] + " is not a valid game id. Please enter a valid game id" + RESET_TEXT_COLOR);
@@ -187,7 +195,6 @@ public class ChessClient {
         catch (Exception e) {
             throw new Exception(SET_TEXT_COLOR_RED + "Sorry, that color is already taken" + RESET_TEXT_COLOR);
         }
-        return "Error";
     }
 
     public String observe(String... params) throws Exception {

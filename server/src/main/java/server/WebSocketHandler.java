@@ -8,7 +8,6 @@ import com.google.gson.Gson;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
-import org.junit.jupiter.params.ParameterizedTest;
 import service.AuthService;
 import service.GameService;
 import websocket.commands.MakeMoveCommand;
