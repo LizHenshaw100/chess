@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessMove;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import jakarta.websocket.*;
 
 import java.io.IOException;
@@ -28,7 +29,7 @@ public class WebSocketCommunicator extends Endpoint {
 
             this.session.addMessageHandler(String.class, message -> {
                 try {
-                    Gson gson = new Gson();
+                    Gson gson = new GsonBuilder().enableComplexMapKeySerialization().create();
                     ServerMessage base = gson.fromJson(message, ServerMessage.class);
                     ServerMessage parsed = switch (base.getServerMessageType()) {
                         case LOAD_GAME -> gson.fromJson(message, LoadGameMessage.class);

@@ -5,6 +5,7 @@ import chess.ChessMove;
 import chess.ChessPiece;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
@@ -17,7 +18,7 @@ import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 
 public class WebSocketHandler {
-    private final Gson gson = new Gson();
+    private final Gson gson = new GsonBuilder().enableComplexMapKeySerialization().create();
     AuthService authService;
     GameService gameService;
     ConnectionManager connectMan;
