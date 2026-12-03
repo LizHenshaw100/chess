@@ -31,7 +31,6 @@ public class ChessClient {
         this.repl = repl;
         wsUrl = serverUrl.replace("http://", "ws://")
                 .replace("https://", "wss://") + "/ws";
-        wsCom = new WebSocketCommunicator(wsUrl);
     }
 
     public String eval(String input) {
@@ -179,6 +178,8 @@ public class ChessClient {
             JoinGameRequest request = new JoinGameRequest(auth, params[1], realGameID);
             serverFacade.joinGame(request, auth);
             state = State.INGAME;
+            wsCom = new WebSocketCommunicator(serverUrl);
+            wsCom.connect(auth, gameID);
             wsCom.connect(auth, realGameID);
             String update = visitorName + " has joined as ";
             if (params[1].equals("WHITE")) {
