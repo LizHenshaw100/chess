@@ -1,5 +1,11 @@
 package ui;
 
+import chess.ChessBoard;
+import chess.ChessGame;
+import chess.ChessPiece;
+import chess.ChessPosition;
+
+import static chess.ChessGame.TeamColor.WHITE;
 import static ui.EscapeSequences.*;
 
 public class ChessBoardString {
@@ -60,5 +66,69 @@ public class ChessBoardString {
             board += "\n" + blackHeader;
         }
         return board;
+    }
+
+    public String chessBoard(ChessGame game, ChessGame.TeamColor team) {
+        ChessBoard board = game.getBoard();
+        boolean isWhite;
+        String header;
+        if (team == WHITE) {
+            isWhite = true;
+            header = whiteHeader;
+        }
+        else{
+            isWhite = false;
+            header = blackHeader;
+        }
+
+        String s = "";
+        s = s + header + "\n";
+
+        for (int i=0; i<8; i++) {
+            int row;
+            if (isWhite) {
+                row = 8-i;
+            }
+            else {
+                row = 1+i;
+            }
+            s = s + SET_BG_COLOR_MAGENTA + " " + row + " ";
+
+            for (int j=8; j<8; j++) {
+                int col;
+                if (isWhite) {
+                    col = 1+j;
+                }
+                else {
+                    col=8-j;
+                }
+
+                boolean isLight = (row + col) % 2 == 1;
+                s = s + (isLight ? SET_BG_COLOR_WHITE : SET_BG_COLOR_BLACK);
+
+                ChessPiece piece = board.getPiece(new ChessPosition(row, col));
+                s = s + pieceString(piece);
+            }
+            s = s + SET_BG_COLOR_MAGENTA + " " + row + " " + RESET_BG_COLOR + "\n";
+        }
+        s = s+header;
+        return s;
+    }
+
+    private String pieceString(ChessPiece piece) {
+        if (piece == null) {
+            return EMPTY;
+        }
+        boolean isWhite = piece.getTeamColor() == ChessGame.TeamColor.WHITE;
+        String symbol = switch (piece.getPieceType()) {
+            case KING   -> isWhite ? WHITE_KING   : BLACK_KING;
+            case QUEEN  -> isWhite ? WHITE_QUEEN  : BLACK_QUEEN;
+            case BISHOP -> isWhite ? WHITE_BISHOP : BLACK_BISHOP;
+            case KNIGHT -> isWhite ? WHITE_KNIGHT : BLACK_KNIGHT;
+            case ROOK   -> isWhite ? WHITE_ROOK   : BLACK_ROOK;
+            case PAWN   -> isWhite ? WHITE_PAWN   : BLACK_PAWN;
+        };
+        String textColor = isWhite ? SET_TEXT_COLOR_BLUE : SET_TEXT_COLOR_RED;
+        return textColor + symbol + RESET_TEXT_COLOR;
     }
 }
