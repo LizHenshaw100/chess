@@ -20,6 +20,7 @@ public class ChessClient {
     private String visitorName = null;
     private String auth = null;
     private ChessGame currentGame;
+    private int currentGameID;
     private ChessGame.TeamColor color;
     private final ServerFacade serverFacade;
     private ChessBoardString board;
@@ -55,11 +56,22 @@ public class ChessClient {
                 case "join" -> join(params);
                 case "observe" -> observe(params);
                 case "clear" -> clear();
+                case "redraw" -> redraw();
                 default -> help();
             };
         } catch (Exception ex) {
             return ex.getMessage();
         }
+    }
+
+    public String redraw() throws Exception {
+        if (state != State.INGAME) {
+            throw new Exception(SET_TEXT_COLOR_RED + "You have to be in a game to redraw" + RESET_TEXT_COLOR);
+        }
+
+        wsCom.redraw(auth, currentGameID);
+
+        return "Redrawing board...";
     }
 
     public String clear() throws Exception {
@@ -188,6 +200,7 @@ public class ChessClient {
             state = State.INGAME;
             wsCom = new WebSocketCommunicator(serverUrl, this::handleMessage);
             wsCom.connect(auth, realGameID);
+            currentGameID = realGameID;
             return visitorName + " has joined as " + (color == ChessGame.TeamColor.WHITE ? "White" : "Black");
         }
         catch (NumberFormatException | IndexOutOfBoundsException e) {
@@ -227,15 +240,31 @@ public class ChessClient {
                     - register <USERNAME> <PASSWORD> <EMAIL> - to create an account
                     """;
         }
-        return """
-                - create <NAME> - a game
-                - list - games
-                - join <ID> [BLACK|WHITE] - a game
-                - observe <ID> - a game
-                - logout - when you are done
-                - quit - playing chess
-                - help - with possible commands
-                """;
+        else if (state == State.SIGNEDIN) {
+            return """
+                    - create <NAME> - a game
+                    - list - games
+                    - join <ID> [BLACK|WHITE] - a game
+                    - observe <ID> - a game
+                    - logout - when you are done
+                    - quit - playing chess
+                    - help - with possible commands
+                    """;
+        }
+        else {
+            return """
+                    - redraw - draw the chess board again
+                    - leave - leave the game
+                    - move <START> <END> <PROMOTION_PIECE> - Makes a move.
+                        Use format <Letter><Number> for coordinates and 
+                        Q (queen), B (bishop), k (knight), or R (rook) 
+                        for the promotion piece
+                    - resign - resigns from the game
+                    - cheat <COORDINATE> - shows all legal moves for a particular square
+                    - quit - playing chess
+                    - help - with possible commands
+                    """;
+        }
     }
 
     public void handleMessage(ServerMessage message) {

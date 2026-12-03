@@ -51,6 +51,10 @@ public class WebSocketCommunicator extends Endpoint {
         send(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
     }
 
+    public void redraw(String authToken, int gameID) {
+        send(new UserGameCommand(UserGameCommand.CommandType.REDRAW, authToken, gameID));
+    }
+
     private void send(UserGameCommand command) {
         try {
             session.getBasicRemote().sendText(new Gson().toJson(command));

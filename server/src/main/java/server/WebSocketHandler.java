@@ -37,6 +37,28 @@ public class WebSocketHandler {
             case MAKE_MOVE -> handleMakeMove(ctx, gson.fromJson(ctx.message(), MakeMoveCommand.class));
             case LEAVE     -> handleLeave(ctx, command);
             case RESIGN    -> handleResign(ctx, command);
+            case REDRAW    -> handleRedraw(ctx, command);
+        }
+    }
+
+    public void handleRedraw(WsMessageContext ctx, UserGameCommand command) {
+        try {
+            AuthData auth = authService.getAuthData(command.getAuthToken());
+            if (auth==null) {
+                sendError(ctx, "Error: unauthorized");
+                return;
+            }
+
+            GameData game = gameService.getGame(command.getGameID());
+            if (game == null) {
+                sendError(ctx, "Error: game does not exist");
+                return;
+            }
+
+            ctx.send(gson.toJson(new LoadGameMessage(game.game())));
+
+        } catch (Exception e) {
+            sendError(ctx, "Error: " + e.getMessage());
         }
     }
 
