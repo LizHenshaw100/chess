@@ -54,11 +54,12 @@ public class WebSocketHandler {
             }
 
             connectMan.add(command.getGameID(), ctx.session);
+            ctx.send(gson.toJson(new LoadGameMessage(game.game())));
+
             String role = describeRole(auth.username(), game);
             var notification = new NotificationMessage(auth.username() + " joined as" + role);
             connectMan.broadcastAll(command.getGameID(), ctx.session, gson.toJson(notification));
 
-            ctx.send(gson.toJson(new LoadGameMessage(game.game())));
         } catch (Exception e) {
             sendError(ctx, "Error: " + e.getMessage());
         }

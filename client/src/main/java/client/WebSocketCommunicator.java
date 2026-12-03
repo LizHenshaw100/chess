@@ -27,14 +27,18 @@ public class WebSocketCommunicator extends Endpoint {
             this.session = container.connectToServer(this, socketURI);
 
             this.session.addMessageHandler(String.class, message -> {
-                Gson gson = new Gson();
-                ServerMessage base = gson.fromJson(message, ServerMessage.class);
-                ServerMessage parsed = switch (base.getServerMessageType()) {
-                    case LOAD_GAME -> gson.fromJson(message, LoadGameMessage.class);
-                    case NOTIFICATION -> gson.fromJson(message, NotificationMessage.class);
-                    case ERROR -> gson.fromJson(message, ErrorMessage.class);
-                };
-                onMessage.accept(parsed);
+                try {
+                    Gson gson = new Gson();
+                    ServerMessage base = gson.fromJson(message, ServerMessage.class);
+                    ServerMessage parsed = switch (base.getServerMessageType()) {
+                        case LOAD_GAME -> gson.fromJson(message, LoadGameMessage.class);
+                        case NOTIFICATION -> gson.fromJson(message, NotificationMessage.class);
+                        case ERROR -> gson.fromJson(message, ErrorMessage.class);
+                    };
+                    onMessage.accept(parsed);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
             });
         }
         catch(DeploymentException | IOException | URISyntaxException ex) {

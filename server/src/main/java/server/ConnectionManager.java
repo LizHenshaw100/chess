@@ -2,10 +2,8 @@ package server;
 
 
 import org.eclipse.jetty.websocket.api.Session;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+
+import java.util.*;
 
 public class ConnectionManager {
     Map<Integer, Set<Session>> games = new HashMap<>();
@@ -21,10 +19,27 @@ public class ConnectionManager {
         }
     }
 
+    public void removeSession(Session session) {
+        for (Set<Session> sessions : games.values()) {
+            sessions.remove(session);
+        }
+    }
+
     public void broadcastAll(int gameID, Session exclude, String json) throws Exception {
-        for (Session s : games.getOrDefault(gameID, Set.of())) {
-            if (!s.equals(exclude)) {
-                s.getRemote().sendString(json);
+        Set<Session> sessions = games.get(gameID);
+        if (sessions==null) {
+            return;
+        }
+        for (Session s : new ArrayList<>(sessions)) {
+            if (!s.isOpen()) {
+                sessions.remove(s);
+            }
+            else if (!s.equals(exclude)) {
+                try {
+                    s.getRemote().sendString(json);
+                } catch (Exception e) {
+                    sessions.remove(s);
+                }
             }
         }
     }

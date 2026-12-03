@@ -184,17 +184,11 @@ public class ChessClient {
             int realGameID = gameList.get(gameID).gameID();
             JoinGameRequest request = new JoinGameRequest(auth, params[1], realGameID);
             serverFacade.joinGame(request, auth);
+            color = params[1].equals("WHITE") ? ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK;
             state = State.INGAME;
             wsCom = new WebSocketCommunicator(serverUrl, this::handleMessage);
             wsCom.connect(auth, realGameID);
-            String update = visitorName + " has joined as ";
-            if (params[1].equals("WHITE")) {
-                update += "White";
-            }
-            else {
-                update += "Black";
-            }
-            return update;
+            return visitorName + " has joined as " + (color == ChessGame.TeamColor.WHITE ? "White" : "Black");
         }
         catch (NumberFormatException | IndexOutOfBoundsException e) {
             throw new Exception(SET_TEXT_COLOR_RED + params[0] + " is not a valid game id. Please enter a valid game id" + RESET_TEXT_COLOR);

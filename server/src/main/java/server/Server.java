@@ -80,7 +80,10 @@ public class Server {
         javalin.post("/game", gameHandler::createGame);
         javalin.get("/game", gameHandler::listGames);
         javalin.put("/game", gameHandler::joinGame);
-        javalin.ws("/ws", ws -> ws.onMessage(wsHandler::onMessage));
+        javalin.ws("/ws", ws -> {
+            ws.onMessage(wsHandler::onMessage);
+            ws.onClose(ctx -> wsHandler.connectMan.removeSession(ctx.session));
+        });
     }
 
     public int run(int desiredPort) {
